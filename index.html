@@ -128,8 +128,14 @@
   @media (max-width:640px){ .stage{ padding:30px 14px 24px; } }
 
   .toolbar{
-    display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px;
+    display:flex; flex-wrap:wrap; gap:14px 18px; align-items:center; margin-top:14px;
+    background:var(--panel); border:2px solid var(--accent); border-radius:16px;
+    padding:16px 18px; box-shadow:0 6px 24px rgba(0,0,0,.35);
   }
+  .toolbar .group-label{ font-size:14px; font-weight:800; letter-spacing:.06em; }
+  .toolbar .seg button{ padding:10px 18px; font-size:15.5px; }
+  .toolbar .fontsize{ font-size:15px; font-weight:700; color:var(--ink); }
+  .toolbar input[type="range"]{ width:150px; }
   .seg{ display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
   .seg button{ border:0; border-radius:0; background:var(--panel); padding:7px 13px; }
   .seg button[aria-pressed="true"]{ background:var(--ink); color:var(--bg); font-weight:700; }
@@ -173,6 +179,11 @@
     color:#ffd34d; margin-top:2px; text-shadow:0 1px 3px rgba(0,0,0,.9);
     font-size:min(var(--stage-size,34px), 6.2vw);
   }
+  .stage.has-video.light .sub-overlay{
+    background:rgba(255,255,255,.92); box-shadow:0 4px 18px rgba(0,0,0,.45);
+  }
+  .stage.has-video.light .orig{ color:#26272b; text-shadow:none; }
+  .stage.has-video.light .trans{ color:#9a6a00; text-shadow:none; }
   .stage-fs-btn{
     position:absolute; top:50%; right:10px; transform:translateY(-50%); z-index:4;
     background:rgba(0,0,0,.55); color:#fff; border-color:rgba(255,255,255,.3);
@@ -326,13 +337,14 @@
       </section>
 
       <div class="toolbar">
+        <span class="group-label">速度</span>
         <div class="seg" role="group" aria-label="延迟模式" id="speedSeg">
           <button type="button" data-speed="extreme" aria-pressed="true">极速</button>
           <button type="button" data-speed="balanced" aria-pressed="false">均衡</button>
           <button type="button" data-speed="sentence" aria-pressed="false">整句准确</button>
         </div>
         <span class="speedhint" id="speedHint">半句就开始翻，停顿即出字幕</span>
-        <span class="spacer"></span>
+        <span class="group-label">显示</span>
         <div class="seg" role="group" aria-label="显示方式" id="displaySeg">
           <button type="button" data-mode="both" aria-pressed="true">双语</button>
           <button type="button" data-mode="trans" aria-pressed="false">仅译文</button>
@@ -341,21 +353,13 @@
         <label class="fontsize">字号
           <input type="range" id="fontRange" min="22" max="58" step="2" value="34" aria-label="字幕字号">
         </label>
-        <span class="spacer"></span>
-        <button type="button" id="themeBtn">浅色字幕</button>
-        <button type="button" id="pipBtn" hidden>极简悬浮字幕条</button>
-        <button type="button" id="fsBtn">全屏字幕</button>
+        <span class="group-label">字幕底色</span>
+        <div class="seg" role="group" aria-label="字幕底色" id="themeSeg">
+          <button type="button" data-theme="dark" aria-pressed="true">深色</button>
+          <button type="button" data-theme="light" aria-pressed="false">浅色</button>
+        </div>
       </div>
 
-      <section class="panel">
-        <h2>粘贴一句字幕</h2>
-        <p class="hint">视频里有现成字幕时，复制一句粘进来回车，立刻出双语。</p>
-        <div class="row">
-          <input type="text" id="manualInput" placeholder="例如：That was an unbelievable play!" autocomplete="off">
-          <button type="button" id="manualBtn">翻译</button>
-          <button type="button" id="demoBtn">试一句</button>
-        </div>
-      </section>
 
       <section class="panel">
         <h2>导入字幕文件同步播放</h2>
@@ -1649,16 +1653,19 @@
     stage.style.setProperty("--stage-size", this.value+"px");
     applyPipFont();
   });
-  $("themeBtn").addEventListener("click", function(){
-    var light=stage.classList.toggle("light");
-    this.textContent=light?"深色字幕":"浅色字幕";
+  $("themeSeg").addEventListener("click", function(e){
+    var btn=e.target.closest("button[data-theme]"); if(!btn) return;
+    var light=btn.dataset.theme==="light";
+    stage.classList.toggle("light", light);
+    this.querySelectorAll("button").forEach(function(b){
+      b.setAttribute("aria-pressed", String(b===btn));
+    });
   });
   function toggleStageFullscreen(){
     if(document.fullscreenElement){ document.exitFullscreen().catch(function(){}); return; }
     if(stage.requestFullscreen) stage.requestFullscreen().catch(function(){ toast("此浏览器不支持全屏"); });
     else toast("此浏览器不支持全屏，换 Chrome/Edge 试试");
   }
-  $("fsBtn").addEventListener("click", toggleStageFullscreen);
   $("stageFsBtn").addEventListener("click", toggleStageFullscreen);
   document.addEventListener("keydown", function(e){
     if(e.key!=="f" && e.key!=="F") return;
@@ -1668,7 +1675,7 @@
     if(videoKind) toggleStageFullscreen();
   });
   if("documentPictureInPicture" in window){
-    var pipBtn=$("pipBtn"); pipBtn.hidden=false;
+    var pipBtn=$("pipBtn"); if(!pipBtn) return; pipBtn.hidden=false;
     pipBtn.addEventListener("click", function(){
       if(pipWin && !pipWin.closed){ pipWin.close(); return; }
       /* 极简字幕条：尽量矮、半透明深底、原文译文各一行，长句单行滚动 */
@@ -1701,30 +1708,6 @@
       }).catch(function(){ toast("悬浮窗打开失败"); });
     });
   }
-
-  /* ---------------- manual / demo ---------------- */
-  function manualTranslate(){
-    var v=$("manualInput").value.trim();
-    if(!v){ toast("先粘贴一句字幕"); return; }
-    prepareOnDevice(true);
-    $("manualInput").value="";
-    pushLine(v,"手动字幕");
-  }
-  $("manualBtn").addEventListener("click", manualTranslate);
-  $("manualInput").addEventListener("keydown", function(e){
-    if(e.key==="Enter") manualTranslate();
-  });
-  var demoLines=[
-    "That was an unbelievable play, nobody saw it coming!",
-    "We are going to take a short break and be right back.",
-    "The new update drops tomorrow with a brand new map.",
-    "Thank you all for watching, see you in the next stream."
-  ], demoIdx=0;
-  $("demoBtn").addEventListener("click", function(){
-    prepareOnDevice(true);
-    pushLine(demoLines[demoIdx%demoLines.length],"示例");
-    demoIdx++;
-  });
 
   /* ---------------- transcript actions ---------------- */
   function srtTime(ms){
@@ -1938,7 +1921,6 @@
     return null;
   }
   function updateVideoUI(){
-    $("fsBtn").textContent=videoKind?"全屏看视频+字幕":"全屏字幕";
     $("stageFsBtn").hidden=!videoKind;
     $("closeVideoBtn").hidden=!videoKind;
     updateStartBtn();
