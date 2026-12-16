@@ -174,7 +174,7 @@
     font-size:min(var(--stage-size,34px), 6.2vw);
   }
   .stage-fs-btn{
-    position:absolute; top:10px; right:10px; z-index:4;
+    position:absolute; top:50%; right:10px; transform:translateY(-50%); z-index:4;
     background:rgba(0,0,0,.55); color:#fff; border-color:rgba(255,255,255,.3);
     font-size:13px; padding:6px 12px; border-radius:999px;
   }
@@ -403,7 +403,7 @@
       <ol>
         <li><b>方式 A · 在线视频（YouTube/B站等）：</b>把视频链接粘到上方「在本页播放」，确认视频能播、没静音（先暂停也行）。</li>
         <li>点<b>开始听本页视频</b>，共享弹窗里选<b>本标签页</b>，勾<b>分享标签页音频</b>（有这个选项时）。</li>
-        <li>播放视频，再点舞台右上角<b>⛶ 全屏看视频+字幕</b>（或按 F）。全屏后浏览器地址栏和「正在共享」横幅都会隐藏，画面完整铺满，字幕叠在底部；按 Esc 退出。</li>
+        <li>播放视频，再点舞台右侧中间<b>⛶ 全屏看视频+字幕</b>（或按 F）。全屏后浏览器地址栏和「正在共享」横幅都会隐藏，画面完整铺满，字幕叠在底部；按 Esc 退出。</li>
         <li><b>方式 B · 本地视频文件（最省事）：</b>点「打开本地视频文件」选文件，再点<b>开始听本页视频（免共享）</b>——直接听播放器声音，没有共享弹窗、没有共享横幅，然后全屏即可。</li>
         <li><b>方式 C · 视频在别的标签页：</b>共享那个标签页 → 点<b>极简悬浮字幕条</b>拖到屏幕底部 → 切到视频标签页按 <b>F</b> 全屏。字幕条只占底部两行，原文、译文各一行不换行，长句会在一行内横向滚动跟随最新文字；共享横幅在全屏时也会隐藏。</li>
         <li>延迟最低用<b>桌面版 Chrome</b>（139 以上）<b>直接打开本页</b>并保持<b>极速</b>模式：本机识别+本机翻译不走网络。翻译引擎保持「本地翻译」时延迟最低；第一次用某个语言可能要先下载语言包，期间暂用云端顶着。</li>
@@ -1208,9 +1208,9 @@
   }
   function updateModeUI(){
     if((videoKind==="file"||videoKind==="direct")){
-      modeHint.textContent="视频已在本页：点开始直接听播放器声音，不用共享、没有共享横幅；播放后点舞台右上角全屏，字幕就在画面底部。";
+      modeHint.textContent="视频已在本页：点开始直接听播放器声音，不用共享、没有共享横幅；播放后点舞台右侧中间全屏，字幕就在画面底部。";
     }else if(videoKind==="embed" && !displayCaptureBlocked()){
-      modeHint.textContent="视频已在本页：点开始，共享弹窗选「本标签页」并勾分享标签页音频；然后点舞台右上角全屏——全屏后共享横幅会隐藏，字幕叠在画面底部。";
+      modeHint.textContent="视频已在本页：点开始，共享弹窗选「本标签页」并勾分享标签页音频；然后点舞台右侧中间全屏——全屏后共享横幅会隐藏，字幕叠在画面底部。";
     }else if(displayCaptureBlocked()){
       modeHint.textContent="当前是内嵌窗口，抓系统声音会被拦截：请把本文件在 Windows 的 Chrome/Edge 中直接打开（顶层页面）再用；在这里粘贴翻译、导入字幕仍可用。";
     }else if(!systemSupported()){
@@ -1949,8 +1949,8 @@
     $("videoBox").hidden=false;
     showStage("","",{badge:""});
     $("videoHint").textContent=(kind==="embed")
-      ? label+" 已在本页播放：确认没静音 → 点「开始听本页视频」共享本标签页音频 → 点舞台右上角全屏，字幕就在画面底部，共享横幅全屏时隐藏。"
-      : label+" 已在本页播放：点「开始听本页视频（免共享）」直接听声音 → 点舞台右上角全屏，字幕就在画面底部。";
+      ? label+" 已在本页播放：确认没静音 → 点「开始听本页视频」共享本标签页音频 → 点舞台右侧中间全屏，字幕就在画面底部，共享横幅全屏时隐藏。"
+      : label+" 已在本页播放：点「开始听本页视频（免共享）」直接听声音 → 点舞台右侧中间全屏，字幕就在画面底部。";
     updateModeUI();
     updateVideoUI();
     stage.scrollIntoView({behavior:"smooth", block:"center"});
