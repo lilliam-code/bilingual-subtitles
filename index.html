@@ -1915,7 +1915,7 @@
     if(!url) return null;
     m=url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
     if(m) return {kind:"embed", label:"YouTube",
-      src:"https://www.youtube-nocookie.com/embed/"+m[1]+"?autoplay=1&rel=0&playsinline=1"};
+      src:"https://www.youtube.com/embed/"+m[1]+"?autoplay=1&rel=0&playsinline=1"};
     m=url.match(/bilibili\.com\/video\/(BV[0-9A-Za-z]+)/i);
     if(m) return {kind:"embed", label:"B站",
       src:"https://player.bilibili.com/player.html?bvid="+m[1]+"&autoplay=1&high_quality=1&danmaku=0"};
